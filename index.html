@@ -78,11 +78,15 @@
 
         // Variables globales de Three.js
         let scene, camera, renderer;
-        let sun, earth;
+        let sun, earth, moon;
         let orbitAngle = 0; // Ángulo de la órbita de la Tierra
+        let moonOrbitAngle = 0; // Ángulo de la órbita de la Luna
         const ORBIT_RADIUS = 5; // Radio de la órbita terrestre
         const EARTH_ORBIT_SPEED = 0.01; // Velocidad de la órbita terrestre
         const EARTH_ROTATION_SPEED = 0.02; // Velocidad de rotación de la Tierra
+        const MOON_ORBIT_RADIUS = 0.8; // Radio de la órbita lunar (relativo a la Tierra)
+        const MOON_ORBIT_SPEED = 0.1; // Velocidad de la órbita lunar
+        const MOON_ROTATION_SPEED = 0.01; // Velocidad de rotación de la Luna
 
         // Variables para el control de la cámara con el ratón
         let isDragging = false;
@@ -136,7 +140,13 @@
             earth.position.set(ORBIT_RADIUS, 0, 0);
             scene.add(earth);
 
-            // 7. Opcional: Crear una órbita visual (línea o toro)
+            // 7. Crear la Luna
+            const moonGeometry = new THREE.SphereGeometry(0.08, 32, 32); // Radio 0.08
+            const moonMaterial = new THREE.MeshStandardMaterial({ color: 0x888888 }); // Color gris
+            moon = new THREE.Mesh(moonGeometry, moonMaterial);
+            scene.add(moon);
+
+            // 8. Opcional: Crear una órbita visual (línea o toro)
             const orbitGeometry = new THREE.RingGeometry(ORBIT_RADIUS - 0.01, ORBIT_RADIUS + 0.01, 64);
             const orbitMaterial = new THREE.MeshBasicMaterial({ color: 0x888888, side: THREE.DoubleSide });
             const orbit = new THREE.Mesh(orbitGeometry, orbitMaterial);
@@ -213,6 +223,16 @@
 
             // Rotar la Tierra sobre su propio eje
             earth.rotation.y += EARTH_ROTATION_SPEED;
+
+            // Actualizar el ángulo de órbita de la Luna
+            moonOrbitAngle += MOON_ORBIT_SPEED;
+
+            // Calcular la nueva posición de la Luna relativa a la Tierra
+            moon.position.x = earth.position.x + MOON_ORBIT_RADIUS * Math.cos(moonOrbitAngle);
+            moon.position.z = earth.position.z + MOON_ORBIT_RADIUS * Math.sin(moonOrbitAngle);
+
+            // Rotar la Luna sobre su propio eje
+            moon.rotation.y += MOON_ROTATION_SPEED;
 
             renderer.render(scene, camera); // Renderizar la escena con la cámara actual
         }
